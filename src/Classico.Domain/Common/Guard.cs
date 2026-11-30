@@ -2,13 +2,13 @@ namespace Classico.Domain.Common;
 
 internal static class Guard
 {
-  public static string NotEmpty(string? value, string fieldName)
-  {
-    if(string.IsNullOrWhiteSpace(value))
+    public static string NotEmpty(string? value, string fieldName)
     {
-      throw new DomainException($"{fieldName} est obligatoire");
-    }
+        if (string.IsNullOrWhiteSpace(value))
+        {
+            throw new DomainException($"{fieldName} est obligatoire");
+        }
 
-    return value.Trim();
-  }
+        return value.Trim();
+    }
 }
