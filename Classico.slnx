@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Classico.Api/Classico.Api.csproj" />
+    <Project Path="src/Classico.Application/Classico.Application.csproj" />
+    <Project Path="src/Classico.Domain/Classico.Domain.csproj" />
+    <Project Path="src/Classico.Infrastructure/Classico.Infrastructure.csproj" />
+  </Folder>
+</Solution>
