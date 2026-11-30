@@ -1,10 +1,8 @@
-using Classico.Domain.Common;
-
-namespace Classico.Domain.Guard;
+namespace Classico.Domain.Common;
 
 internal static class Guard
 {
-  public static string NoEmpty(string? value, string fieldName)
+  public static string NotEmpty(string? value, string fieldName)
   {
     if(string.IsNullOrWhiteSpace(value))
     {
