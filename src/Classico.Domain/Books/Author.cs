@@ -1,4 +1,3 @@
-using System.Linq.Expressions;
 using Classico.Domain.Common;
 namespace Classico.Domain.Books;
 
@@ -9,13 +8,13 @@ public sealed record Author
   public int? BirthYear { get; }
   public int? DeathYear { get; }
 
-public Author(string fullname, int? birthyear = null, int? deathyear = null)
+public Author(string fullName, int? birthYear = null, int? deathYear = null)
   {
-   if(birthyear is not null && deathyear is not null && deathyear < birthyear) throw new Exception("L'année de décès ne peut précéder l'année de naissance");
+   if(birthYear is not null && deathYear is not null && deathYear < birthYear) throw new DomainException("L'année de décès ne peut précéder l'année de naissance");
 
-   FullName = Guard.NotEmpty(fullname, "Le nom de l'auteur");
-   BirthYear = birthyear;
-   DeathYear = deathyear;
+   FullName = Guard.NotEmpty(fullName, "Le nom de l'auteur");
+   BirthYear = birthYear;
+   DeathYear = deathYear;
   }
 
   public bool IsInPublicDomain(DateOnly today) => DeathYear is int death && today.Year > death + PublicDomainDelayInYears;
