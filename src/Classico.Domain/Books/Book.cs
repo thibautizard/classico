@@ -24,8 +24,8 @@ public sealed class Book
 
         Id = BookId.New();
         Title = Guard.NotEmpty(title, "Le titre");
-        Author = author;
         Language = Guard.NotEmpty(language, "La langue").ToLowerInvariant();
+        Author = author;
         Source = source;
     }
 

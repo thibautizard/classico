@@ -6,7 +6,7 @@ internal static class Guard
     {
         if (string.IsNullOrWhiteSpace(value))
         {
-            throw new DomainException($"{fieldName} est obligatoire");
+            throw new DomainException($"{fieldName} is mandatory");
         }
 
         return value.Trim();
