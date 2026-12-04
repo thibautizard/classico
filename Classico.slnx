@@ -5,4 +5,7 @@
     <Project Path="src/Classico.Domain/Classico.Domain.csproj" />
     <Project Path="src/Classico.Infrastructure/Classico.Infrastructure.csproj" />
   </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Classico.Domain.Tests/Classico.Domain.Tests.csproj" />
+  </Folder>
 </Solution>

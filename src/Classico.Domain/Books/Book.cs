@@ -45,7 +45,7 @@ public sealed class Book
 
         if (!Author.IsInPublicDomain(today))
             throw new DomainException(
-                $"L'œuvre de {Author.FullName} n'est pas encore dans le domain public."
+                $"L'œuvre de {Author.FullName} n'est pas encore dans le domaine public."
             );
 
         IsPublished = true;
