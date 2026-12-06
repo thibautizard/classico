@@ -11,8 +11,10 @@ public sealed record Author
 
     public Author(string fullName, int? birthYear = null, int? deathYear = null)
     {
-        if (birthYear is not null && deathYear is not null && deathYear < birthYear)
-            throw new DomainException("L'année de décès ne peut précéder l'année de naissance");
+        if (birthYear is not null && deathYear is not null && deathYear <= birthYear)
+            throw new DomainException(
+                "L'année de décès doit être postérieure à l'année de naissance"
+            );
 
         FullName = Guard.NotEmpty(fullName, "Le nom de l'auteur");
         BirthYear = birthYear;
