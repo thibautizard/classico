@@ -1,0 +1,42 @@
+using Classico.Application.Books;
+using Classico.Application.Ports;
+using Classico.Application.Tests.Fakes;
+using Classico.Domain.Books;
+
+namespace Classico.Application.Tests.Books;
+
+public class ImportBookFromSourceTests
+{
+    private static readonly DateOnly Today = new(2026, 12, 8);
+
+    private static readonly ExternalBook Candide = new(
+        "Candide",
+        "Voltaire",
+        1694,
+        1778,
+        "FR",
+        [
+            new ExternalChapter("Chapter 1", "Lorem ipsum"),
+            new ExternalChapter("Chapter 2", "Lorem ipsum"),
+        ]
+    );
+
+    [Fact]
+    public async Task Importing_a_public_domain_book_saves_and_publishes_it()
+    {
+        var source = new FakeBookSource(BookSource.Wikisource);
+        var externalId = "Candide";
+        source.Books.Add(externalId, Candide);
+        var repository = new InMemoryBookRepository();
+        var clock = new FakeClock(Today);
+        var importBookFromSource = new ImportBookFromSource([source], repository, clock);
+
+        var bookId = await importBookFromSource.HandleAsync(
+            new ImportBookCommand(BookSource.Wikisource, externalId)
+        );
+
+        var newBook = Assert.Single(repository.Books);
+        Assert.True(newBook.IsPublished);
+        Assert.Equal(newBook.Id, bookId);
+    }
+}
