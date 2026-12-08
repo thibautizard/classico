@@ -47,7 +47,7 @@ public sealed class ImportBookFromSource
         // 📕
         var externalBook = await source.FetchAsync(reference.ExternalId, cancellationToken)
             ?? throw new NotFoundException(
-                $"L'œuvre  « {reference.ExternalId} » est introuvable sur {reference.Source}."
+                $"L'œuvre « {reference.ExternalId} » est introuvable sur {reference.Source}."
             );
 
         // 👨
