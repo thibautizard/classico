@@ -39,4 +39,34 @@ public class ImportBookFromSourceTests
         Assert.True(newBook.IsPublished);
         Assert.Equal(newBook.Id, bookId);
     }
+
+    [Fact]
+    public async Task Importing_an_already_imported_book_returns_it_without_fetching_the_source()
+    {
+        // ARRANGE
+        var bookSource = BookSource.Wikisource;
+        var source = new FakeBookSource(bookSource);
+        var externalId = "Candide";
+        source.Books.Add(externalId, Candide);
+        var repository = new InMemoryBookRepository();
+        var clock = new FakeClock(Today);
+
+        var author = new Author("Voltaire", 1694, 1778);
+        var sourceReference = new SourceReference(bookSource, externalId);
+        var book = new Book(Candide.Title, author, Candide.Language, sourceReference);
+
+        var importBookFromSource = new ImportBookFromSource([source], repository, clock);
+
+        repository.Books.Add(book);
+
+        // ACT
+        var bookId = await importBookFromSource.HandleAsync(
+            new ImportBookCommand(bookSource, externalId)
+        );
+
+        // ASSERT
+        Assert.Single(repository.Books);
+        Assert.Equal(book.Id, bookId);
+        Assert.Equal(0, source.FetchCount);
+    }
 }
