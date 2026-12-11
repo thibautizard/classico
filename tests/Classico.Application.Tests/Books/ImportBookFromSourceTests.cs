@@ -1,4 +1,5 @@
 using Classico.Application.Books;
+using Classico.Application.Common;
 using Classico.Application.Ports;
 using Classico.Application.Tests.Fakes;
 using Classico.Domain.Books;
@@ -68,5 +69,28 @@ public class ImportBookFromSourceTests
         Assert.Single(repository.Books);
         Assert.Equal(book.Id, bookId);
         Assert.Equal(0, source.FetchCount);
+    }
+
+    [Fact]
+    public async Task Importing_a_book_missing_from_the_source_throws_not_found_and_saves_nothing()
+    {
+        // ARRANGE
+        var bookSource = BookSource.Wikisource;
+        var source = new FakeBookSource(bookSource);
+        var externalId = "Livre_inexistant";
+        var repository = new InMemoryBookRepository();
+        var clock = new FakeClock(Today);
+
+        var importBookFromSource = new ImportBookFromSource([source], repository, clock);
+
+        // ACT
+        var exception = await Assert.ThrowsAsync<NotFoundException>(() =>
+            importBookFromSource.HandleAsync(new ImportBookCommand(bookSource, externalId))
+        );
+
+        // ASSERT
+        Assert.Contains(externalId, exception.Message);
+        Assert.Empty(repository.Books);
+        Assert.Equal(1, source.FetchCount);
     }
 }
