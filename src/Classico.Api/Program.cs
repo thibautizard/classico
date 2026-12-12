@@ -1,4 +1,5 @@
 using System.Text.Json.Serialization;
+using Classico.Api.Errors;
 using Classico.Application.Books;
 using Classico.Application.Ports;
 using Classico.Infrastructure.Persistence;
@@ -28,10 +29,19 @@ builder.Services.AddSingleton<IBookRepository, InMemoryBookRepository>();
 // ⛲ Sources
 builder.Services.AddSingleton<IBookSource, SampleBookSource>();
 
+// ❌ Errors
+builder.Services.AddProblemDetails();
+builder.Services.AddExceptionHandler<ClassicoExceptionHandler>();
+
 // 🎯 Use cases
 builder.Services.AddScoped<ImportBookFromSource>();
 
+// ===============================================
+
 var app = builder.Build();
+
+// ❌
+app.UseExceptionHandler();
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
