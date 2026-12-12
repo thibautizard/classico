@@ -1,1 +1,10 @@
 @Classico.Api_HostAddress = http://localhost:5102
+
+### Import Candide
+POST {{Classico.Api_HostAddress}}/imports
+Content-Type: application/json
+
+{
+  "source": "Wikisource",
+  "externalId": "Candide"
+}

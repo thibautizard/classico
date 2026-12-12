@@ -1,14 +1,19 @@
+using System.Text.Json.Serialization;
 using Classico.Application.Books;
 using Classico.Application.Ports;
 using Classico.Infrastructure.Persistence;
-using Classico.Infrastructure.Source;
+using Classico.Infrastructure.Sources;
 using Classico.Infrastructure.Time;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 
-builder.Services.AddControllers();
+builder
+    .Services.AddControllers()
+    .AddJsonOptions(options =>
+        options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter())
+    );
 
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();

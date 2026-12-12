@@ -1,7 +1,7 @@
 using Classico.Application.Ports;
 using Classico.Domain.Books;
 
-namespace Classico.Infrastructure.Source;
+namespace Classico.Infrastructure.Sources;
 
 public sealed class SampleBookSource : IBookSource
 {
