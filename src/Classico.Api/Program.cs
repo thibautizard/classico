@@ -1,3 +1,7 @@
+using Classico.Application.Ports;
+using Classico.Infrastructure.Persistence;
+using Classico.Infrastructure.Time;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
@@ -6,6 +10,13 @@ builder.Services.AddControllers();
 
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
+
+// ⏰ Time
+builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddSingleton<IClock, SystemClock>();
+
+// 📚 Persistence
+builder.Services.AddSingleton<IBookRepository, InMemoryBookRepository>();
 
 var app = builder.Build();
 
