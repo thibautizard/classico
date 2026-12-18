@@ -35,6 +35,7 @@ builder.Services.AddExceptionHandler<ClassicoExceptionHandler>();
 
 // 🎯 Use cases
 builder.Services.AddScoped<ImportBookFromSource>();
+builder.Services.AddScoped<GetBookById>();
 
 // ===============================================
 
