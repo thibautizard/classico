@@ -9,5 +9,7 @@ public interface IBookRepository
         CancellationToken cancellationToken = default
     );
 
+    Task<Book?> GetByIdAsync(BookId bookId, CancellationToken cancellationToken = default);
+
     Task AddAsync(Book book, CancellationToken cancellationToken = default);
 }

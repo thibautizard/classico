@@ -16,5 +16,4 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\Classico.Application\Classico.Application.csproj" />
   </ItemGroup>
-
 </Project>
