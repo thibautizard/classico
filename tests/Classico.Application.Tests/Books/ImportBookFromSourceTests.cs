@@ -50,14 +50,15 @@ public class ImportBookFromSourceTests
         source.Books.Add(externalId, Candide);
 
         // ACT
-        var bookId = await importBookFromSource.HandleAsync(
+        var result = await importBookFromSource.HandleAsync(
             new ImportBookCommand(source.Source, externalId)
         );
 
         // ASSERT
         var newBook = Assert.Single(repository.Books);
         Assert.True(newBook.IsPublished);
-        Assert.Equal(newBook.Id, bookId);
+        Assert.Equal(newBook.Id, result.BookId);
+        Assert.False(result.AlreadyImported);
     }
 
     // ✅
@@ -76,13 +77,14 @@ public class ImportBookFromSourceTests
         repository.Books.Add(book);
 
         // ACT
-        var bookId = await importBookFromSource.HandleAsync(
+        var result = await importBookFromSource.HandleAsync(
             new ImportBookCommand(source.Source, externalId)
         );
 
         // ASSERT
         Assert.Single(repository.Books);
-        Assert.Equal(book.Id, bookId);
+        Assert.Equal(book.Id, result.BookId);
+        Assert.True(result.AlreadyImported);
         Assert.Equal(0, source.FetchCount);
     }
 
@@ -145,13 +147,14 @@ public class ImportBookFromSourceTests
         clock.Today = new DateOnly(2031, 1, 1);
 
         // ACT / ASSERT
-        var bookId = await importBookFromSource.HandleAsync(
+        var result = await importBookFromSource.HandleAsync(
             new ImportBookCommand(source.Source, externalId)
         );
 
         var book = Assert.Single(repository.Books);
-        Assert.Equal(book.Id, bookId);
+        Assert.Equal(book.Id, result.BookId);
         Assert.Equal(2, source.FetchCount);
+        Assert.False(result.AlreadyImported);
         Assert.True(book.IsPublished);
     }
 }

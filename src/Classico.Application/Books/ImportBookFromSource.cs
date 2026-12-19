@@ -16,7 +16,7 @@ public sealed class ImportBookFromSource(
     private readonly IBookRepository _repository = repository;
     private readonly IClock _clock = clock;
 
-    public async Task<BookId> HandleAsync(
+    public async Task<ImportBookResult> HandleAsync(
         ImportBookCommand command,
         CancellationToken cancellationToken = default
     )
@@ -27,7 +27,7 @@ public sealed class ImportBookFromSource(
         var existing = await _repository.GetBySourceAsync(reference, cancellationToken);
 
         if (existing is not null)
-            return existing.Id;
+            return new ImportBookResult(existing.Id, AlreadyImported: true);
 
         // ⛲
         var source = _sources.FirstOrDefault(s => s.Source == reference.Source)
@@ -62,6 +62,8 @@ public sealed class ImportBookFromSource(
         // ⏳⬇️
         await _repository.AddAsync(book, cancellationToken);
 
-        return book.Id;
+        return new ImportBookResult(book.Id, AlreadyImported: false);
     }
 }
+
+public sealed record ImportBookResult(BookId BookId, bool AlreadyImported);
