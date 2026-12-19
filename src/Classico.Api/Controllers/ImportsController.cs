@@ -6,14 +6,9 @@ namespace Classico.Api.Controllers;
 
 [ApiController]
 [Route("imports")]
-public sealed class ImportsController : ControllerBase
+public sealed class ImportsController(ImportBookFromSource importBookFromSource) : ControllerBase
 {
-    private readonly ImportBookFromSource _importBook;
-
-    public ImportsController(ImportBookFromSource importBook)
-    {
-        _importBook = importBook;
-    }
+    private readonly ImportBookFromSource _importBook = importBookFromSource;
 
     [HttpPost]
     public async Task<ActionResult<ImportBookResponse>> Import(
