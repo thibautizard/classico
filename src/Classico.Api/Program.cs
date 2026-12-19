@@ -3,7 +3,7 @@ using Classico.Api.Errors;
 using Classico.Application.Books;
 using Classico.Application.Ports;
 using Classico.Infrastructure.Persistence;
-using Classico.Infrastructure.Sources;
+using Classico.Infrastructure.Sources.Wikisource;
 using Classico.Infrastructure.Time;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -27,7 +27,13 @@ builder.Services.AddSingleton<IClock, SystemClock>();
 builder.Services.AddSingleton<IBookRepository, InMemoryBookRepository>();
 
 // ⛲ Sources
-builder.Services.AddSingleton<IBookSource, SampleBookSource>();
+builder.Services.AddHttpClient<IBookSource, WikisourceBookSource>(client =>
+{
+    client.BaseAddress = new Uri("https://fr.wikisource.org/");
+    client.DefaultRequestHeaders.UserAgent.ParseAdd(
+        "Classico/0.1 (https://github.com/thibautizard; thibaut.izard@gmail.com)"
+    );
+});
 
 // ❌ Errors
 builder.Services.AddProblemDetails();

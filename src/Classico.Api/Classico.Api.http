@@ -17,7 +17,7 @@ Content-Type: application/json
 
 {
   "source": "Wikisource",
-  "externalId": "L'inconnu"
+  "externalId": "Livre qui n'existe pas"
 }
 
 ### Import not publicly available => 422
@@ -36,6 +36,15 @@ Content-Type: application/json
 {
   "source": "Wikisource",
   "externalId": ""
+}
+
+### NOT IMPLEMENTED YET => 500
+POST {{Classico.Api_HostAddress}}/imports
+Content-Type: application/json
+
+{
+  "source": "Wikisource",
+  "externalId": "Candide, ou l'Optimisme/Garnier 1877"
 }
 
 ### BOOKS
