@@ -1,5 +1,7 @@
 @Classico.Api_HostAddress = http://localhost:5102
 
+### IMPORTS
+
 ### Import Candide => 200
 POST {{Classico.Api_HostAddress}}/imports
 Content-Type: application/json
@@ -35,3 +37,14 @@ Content-Type: application/json
   "source": "Wikisource",
   "externalId": ""
 }
+
+### BOOKS
+### Get a book => 200
+@bookId = 01a28cf5-5105-7cc4-b4a4-2b0f656e3bb3
+GET {{Classico.Api_HostAddress}}/books/{{bookId}}
+
+### Get an unknown book => 404
+GET {{Classico.Api_HostAddress}}/books/{{$guid}}
+
+### Get with an invalid id => 404 (no route)
+GET {{Classico.Api_HostAddress}}/books/abc
