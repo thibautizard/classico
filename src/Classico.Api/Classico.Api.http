@@ -2,7 +2,7 @@
 
 ### IMPORTS
 
-### Import Candide => 200
+### Import Candide => 201 (then 200 on second send)
 POST {{Classico.Api_HostAddress}}/imports
 Content-Type: application/json
 

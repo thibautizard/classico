@@ -18,7 +18,19 @@ public sealed class ImportsController(ImportBookFromSource importBookFromSource)
     {
         var command = new ImportBookCommand(request.Source, request.ExternalId);
         var result = await _importBook.HandleAsync(command, cancellationToken);
-        return Ok(new ImportBookResponse(result.BookId.Value));
+        var response = new ImportBookResponse(result.BookId.Value);
+
+        if (result.AlreadyImported)
+        {
+            return Ok(response);
+        }
+
+        return CreatedAtAction(
+            nameof(BooksController.GetById),
+            "Books",
+            new { id = response.BookId },
+            response
+        );
     }
 }
 
