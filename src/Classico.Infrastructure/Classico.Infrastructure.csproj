@@ -2,4 +2,7 @@
   <ItemGroup>
     <ProjectReference Include="..\Classico.Application\Classico.Application.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="AngleSharp" Version="1.11.2" />
+  </ItemGroup>
 </Project>
