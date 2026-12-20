@@ -6,7 +6,7 @@ namespace Classico.Infrastructure.Sources.Wikisource;
 internal static class WikisourceChapterParser
 {
     private const string NoiseSelector =
-        ".ws-export, .mw-html-heading, sup.reference, ol.references, style";
+        ".ws-noexport, .mw-html-heading, sup.reference, ol.references, style";
 
     public static string? ParseContent(string html)
     {

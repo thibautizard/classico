@@ -6,8 +6,8 @@ namespace Classico.Infrastructure.Sources.Wikisource;
 
 public sealed class WikisourceBookSource(HttpClient httpClient) : IBookSource
 {
+    private const string Language = "fr";
     private readonly HttpClient _httpClient = httpClient;
-
     public BookSource Source => BookSource.Wikisource;
 
     public async Task<ExternalBook?> FetchAsync(
@@ -15,36 +15,82 @@ public sealed class WikisourceBookSource(HttpClient httpClient) : IBookSource
         CancellationToken cancellationToken = default
     )
     {
-        var url =
-            $"w/api.php?action=parse&page={Uri.EscapeDataString(externalId)}&prop=text&redirects=1&format=json&formatversion=2";
-        var response = await _httpClient.GetFromJsonAsync<MediaWikiParseResponse>(
-            url,
-            cancellationToken
-        );
+        // 📖 Page
+        var page = await FetchParsedPageAsync(externalId, cancellationToken);
 
-        // ⛔
-        if (response?.Error?.Code is "missingtitle" or "invalidtitle")
+        if (page is null)
         {
             return null;
         }
 
-        // ⛔
-        if (response?.Parse is null)
-        {
-            throw new InvalidOperationException(
-                $"Réponse inattendue de Wikisource : {response?.Error?.Info}"
-            );
-        }
-
-        var bookPage = WikisourceBookPageParser.Parse(response.Parse.Title, response.Parse.Text);
+        var bookPage = WikisourceBookPageParser.Parse(page.Title, page.Text);
 
         if (bookPage is null)
         {
             return null;
         }
 
-        throw new NotImplementedException(
-            $"« {bookPage.Title} » de {bookPage.AuthorName} : {bookPage.ChapterPageTitles.Count} chapitres. Le contenu arrive en 6.4."
+        // 📄 Chapters
+        var chapters = new List<ExternalChapter>();
+
+        foreach (var chapterPageTitle in bookPage.ChapterPageTitles)
+        {
+            var chapterPage = await FetchParsedPageAsync(chapterPageTitle, cancellationToken);
+            var content = chapterPage is null
+                ? null
+                : WikisourceChapterParser.ParseContent(chapterPage.text);
+
+            if (content is null)
+            {
+                continue;
+            }
+
+            var externalChapter = new ExternalChapter(ChapterTitleFrom(chapterPageTitle), content);
+            chapters.Add(externalChapter);
+        }
+
+        // 📘
+        var externalBook = new ExternalBook(
+            Title:bookPage.Title,
+            AuthorName: bookPage.AuthorName,
+            AuthorBirthYear: null,
+            AuthorDeathYear: null,
+            Language: Language,
+            chapters: chapters
         );
+
+        // ↩️
+        return externalBook;
     }
-}
+
+    // ==============
+    private async Task<MediaWikiParse?> FetchParsedPageAsync(
+        string pageTitle,
+        CancellationToken cancellationToken
+    )
+    {
+        var url =
+            $"w/api.php?action=parse&page={Uri.EscapeDataString(pageTitle)}&prop=text&redirects=1&format=json&formatversion=2";
+
+        var response = await _httpClient.GetFromJsonAsync<MediaWikiParseReponse>(
+            url,
+            cancellationToken
+        );
+
+        if (response?.Error?.Code is "missingtitle" or "invalidtitle")
+        {
+            return null;
+        }
+
+        var parsedResponse = response?.Parse
+            ?? throw new InvalidOperationException(
+                $"Réponse inattendue de Wikisource : {response?.Error?.Info}"
+            );
+
+        // ↩️
+        return parsedResponse;
+    }
+
+        // ==============
+    private static string ChapterTitleFrom(string chapterPageTitle) => chapterPageTitle[(chapterPageTitle.LastIndexOf("/") + 1)..]
+};
