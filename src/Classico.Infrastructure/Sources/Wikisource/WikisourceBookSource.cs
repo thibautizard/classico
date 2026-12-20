@@ -42,7 +42,6 @@ public sealed class WikisourceBookSource(HttpClient httpClient) : IBookSource
         {
             return null;
         }
-        ;
 
         throw new NotImplementedException(
             $"« {bookPage.Title} » de {bookPage.AuthorName} : {bookPage.ChapterPageTitles.Count} chapitres. Le contenu arrive en 6.4."
