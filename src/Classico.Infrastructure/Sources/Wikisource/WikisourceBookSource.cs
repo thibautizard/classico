@@ -38,7 +38,7 @@ public sealed class WikisourceBookSource(HttpClient httpClient) : IBookSource
             var chapterPage = await FetchParsedPageAsync(chapterPageTitle, cancellationToken);
             var content = chapterPage is null
                 ? null
-                : WikisourceChapterParser.ParseContent(chapterPage.text);
+                : WikisourceChapterParser.ParseContent(chapterPage.Text);
 
             if (content is null)
             {
@@ -51,12 +51,12 @@ public sealed class WikisourceBookSource(HttpClient httpClient) : IBookSource
 
         // 📘
         var externalBook = new ExternalBook(
-            Title:bookPage.Title,
+            Title: bookPage.Title,
             AuthorName: bookPage.AuthorName,
             AuthorBirthYear: null,
             AuthorDeathYear: null,
             Language: Language,
-            chapters: chapters
+            Chapters: chapters
         );
 
         // ↩️
@@ -72,7 +72,7 @@ public sealed class WikisourceBookSource(HttpClient httpClient) : IBookSource
         var url =
             $"w/api.php?action=parse&page={Uri.EscapeDataString(pageTitle)}&prop=text&redirects=1&format=json&formatversion=2";
 
-        var response = await _httpClient.GetFromJsonAsync<MediaWikiParseReponse>(
+        var response = await _httpClient.GetFromJsonAsync<MediaWikiParseResponse>(
             url,
             cancellationToken
         );
@@ -91,6 +91,7 @@ public sealed class WikisourceBookSource(HttpClient httpClient) : IBookSource
         return parsedResponse;
     }
 
-        // ==============
-    private static string ChapterTitleFrom(string chapterPageTitle) => chapterPageTitle[(chapterPageTitle.LastIndexOf("/") + 1)..]
-};
+    // ==============
+    private static string ChapterTitleFrom(string chapterPageTitle) =>
+        chapterPageTitle[(chapterPageTitle.LastIndexOf('/') + 1)..];
+}
