@@ -30,6 +30,9 @@ public sealed class WikisourceBookSource(HttpClient httpClient) : IBookSource
             return null;
         }
 
+        // 👤 Author
+        var author = await FetchAuthorAsync(bookPage.AuthorPageTitle, cancellationToken);
+
         // 📄 Chapters
         var chapters = new List<ExternalChapter>();
 
@@ -53,14 +56,31 @@ public sealed class WikisourceBookSource(HttpClient httpClient) : IBookSource
         var externalBook = new ExternalBook(
             Title: bookPage.Title,
             AuthorName: bookPage.AuthorName,
-            AuthorBirthYear: null,
-            AuthorDeathYear: null,
+            AuthorBirthYear: author?.BirthYear,
+            AuthorDeathYear: author?.DeathYear,
             Language: Language,
             Chapters: chapters
         );
 
         // ↩️
         return externalBook;
+    }
+
+    // =============
+    private async Task<WikisourceAuthorPage?> FetchAuthorAsync(
+        string? authorPageTitle,
+        CancellationToken cancellationToken
+    )
+    {
+        if (authorPageTitle is null)
+        {
+            return null;
+        }
+
+        var page = await FetchParsedPageAsync(authorPageTitle, cancellationToken);
+
+        // ↩️
+        return page is null ? null : WikisourceAuthorPageParser.Parse(page.Text);
     }
 
     // ==============
