@@ -5,7 +5,7 @@ namespace Classico.Infrastructure.Tests.Sources.Wikisource;
 public class WikisourceBookPageParserTests
 {
     [Fact]
-    public void Wikisource_book_page_is_parsed_successfully()
+    public void Extracts_title_author_and_chapters_in_reading_order()
     {
         // ARRANGE
         var (title, html) = WikisourceSamples.ReadParsedPage("parse-candide.json");

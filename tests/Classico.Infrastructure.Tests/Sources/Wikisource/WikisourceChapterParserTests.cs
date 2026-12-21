@@ -4,9 +4,8 @@ namespace Classico.Infrastructure.Tests.Sources.Wikisource;
 
 public class WikisourceChapterParserTests
 {
-    // ✅
     [Fact]
-    public void Chapter_is_parsed_successfully()
+    public void Extracts_chapter_content_without_noise()
     {
         // ARRANGE
         var (_, html) = WikisourceSamples.ReadParsedPage("parse-candide-chapitre-1.json");
@@ -23,13 +22,12 @@ public class WikisourceChapterParserTests
         Assert.Contains("rougit\u00A0; Candide rougit aussi", content);
     }
 
-    // 🔴
     [Fact]
     public void Paragraph_in_no_export_tag_is_not_included()
     {
         // ARRANGE
         var html =
-            "<div class=\"ws-noexport\"><p>Test d'un paragraphe dans un noexport</p></div><p>Real paragraph</p>";
+            """<div class="ws-noexport"><p>Test d'un paragraphe dans un noexport</p></div><p>Real paragraph</p>""";
 
         // ACT
         var content = WikisourceChapterParser.ParseContent(html);
