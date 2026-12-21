@@ -1,3 +1,4 @@
+using Classico.Application.Common;
 using Classico.Infrastructure.Sources.Wikisource;
 
 namespace Classico.Infrastructure.Tests.Sources.Wikisource;
@@ -60,5 +61,20 @@ public class WikisourceBookSourceTests
         Assert.Null(externalBook);
         var page = Assert.Single(handler.RequestedPages);
         Assert.Equal("Livre inconnu", page);
+    }
+
+    [Fact]
+    public async Task A_network_error_throws_a_specific_error()
+    {
+        // ARRANGE
+        var (source, handler) = CreateSut();
+        handler.NetworkIsDown = true;
+
+        // ACT
+        // ASSERT
+        var exception = await Assert.ThrowsAsync<SourceUnavailableException>(() =>
+            source.FetchAsync("Livre")
+        );
+        Assert.IsType<HttpRequestException>(exception.InnerException);
     }
 }
