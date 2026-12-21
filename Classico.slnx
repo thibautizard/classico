@@ -8,5 +8,6 @@
   <Folder Name="/tests/">
     <Project Path="tests/Classico.Application.Tests/Classico.Application.Tests.csproj" />
     <Project Path="tests/Classico.Domain.Tests/Classico.Domain.Tests.csproj" />
+    <Project Path="tests/Classico.Infrastructure.Tests/Classico.Infrastructure.Tests.csproj" />
   </Folder>
 </Solution>
