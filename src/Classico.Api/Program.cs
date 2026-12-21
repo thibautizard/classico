@@ -5,6 +5,7 @@ using Classico.Application.Ports;
 using Classico.Infrastructure.Persistence;
 using Classico.Infrastructure.Sources.Wikisource;
 using Classico.Infrastructure.Time;
+using Microsoft.Extensions.Options;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -28,13 +29,20 @@ builder.Services.AddSingleton<IBookRepository, InMemoryBookRepository>();
 
 // ⛲ Sources
 builder
-    .Services.AddHttpClient<IBookSource, WikisourceBookSource>(client =>
-    {
-        client.BaseAddress = new Uri("https://fr.wikisource.org/");
-        client.DefaultRequestHeaders.UserAgent.ParseAdd(
-            "Classico/0.1 (https://github.com/thibautizard; thibaut.izard@gmail.com)"
-        );
-    })
+    .Services.AddOptions<WikisourceOptions>()
+    .Bind(builder.Configuration.GetSection(WikisourceOptions.SectionName))
+    .ValidateDataAnnotations()
+    .ValidateOnStart();
+
+builder
+    .Services.AddHttpClient<IBookSource, WikisourceBookSource>(
+        (serviceProvider, client) =>
+        {
+            var options = serviceProvider.GetRequiredService<IOptions<WikisourceOptions>>().Value;
+            client.BaseAddress = new Uri(options.BaseAddress);
+            client.DefaultRequestHeaders.UserAgent.ParseAdd(options.UserAgent);
+        }
+    )
     .AddStandardResilienceHandler();
 
 // ❌ Errors
