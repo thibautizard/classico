@@ -32,11 +32,13 @@ internal static class WikisourceBookPageParser
             .Distinct()
             .ToList();
 
-        return new WikisourceBookPage(
+        var wikisourceBookPage = new WikisourceBookPage(
             Title: title,
             AuthorName: authorName,
             AuthorPageTitle: authorLink?.GetAttribute("title"),
             ChapterPageTitles: chapterPageTitles
         );
+
+        return wikisourceBookPage;
     }
 }
