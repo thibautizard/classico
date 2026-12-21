@@ -6,13 +6,24 @@ internal static class WikisourceSamples
 {
     public static (string Title, string Html) ReadParsedPage(string fileName)
     {
-        var path = Path.Combine(AppContext.BaseDirectory, "Samples", "Wikisource", fileName);
-        using var json = JsonDocument.Parse(File.ReadAllText(path));
+        using var json = JsonDocument.Parse(ReadRawJson(fileName));
         var parse = json.RootElement.GetProperty("parse");
 
         var title = parse.GetProperty("title").GetString()!;
         var html = parse.GetProperty("text").GetString()!;
 
         return (title, html);
+    }
+
+    public static string ReadRawJson(string fileName)
+    {
+        var rawJson = File.ReadAllText(PathOf(fileName));
+        return rawJson;
+    }
+
+    public static string PathOf(string fileName)
+    {
+        var path = Path.Combine(AppContext.BaseDirectory, "Samples", "Wikisource", fileName);
+        return path;
     }
 }
