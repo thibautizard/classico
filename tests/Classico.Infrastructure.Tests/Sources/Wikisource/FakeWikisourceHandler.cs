@@ -12,11 +12,10 @@ internal sealed class FakeWikisourceHandler : HttpMessageHandler
 
     private readonly List<string> _requestedPages = [];
     public IReadOnlyList<string> RequestedPages => _requestedPages;
+    public bool NetworkIsDown { get; set; }
 
     public void AddPage(string pageTitle, string sampleFileName) =>
         _pages[pageTitle] = WikisourceSamples.ReadRawJson(sampleFileName);
-
-    public bool NetworkIsDown { get; set; }
 
     protected override Task<HttpResponseMessage> SendAsync(
         HttpRequestMessage request,
