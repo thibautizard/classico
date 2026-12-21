@@ -26,6 +26,7 @@ public sealed class ClassicoExceptionHandler : IExceptionHandler
         {
             NotFoundException => StatusCodes.Status404NotFound,
             DomainException => StatusCodes.Status422UnprocessableEntity,
+            SourceUnavailableException => StatusCodes.Status503ServiceUnavailable,
             _ => null,
         };
 

@@ -1,6 +1,8 @@
 using System.Net.Http.Json;
+using Classico.Application.Common;
 using Classico.Application.Ports;
 using Classico.Domain.Books;
+using Polly;
 
 namespace Classico.Infrastructure.Sources.Wikisource;
 
@@ -89,19 +91,36 @@ public sealed class WikisourceBookSource(HttpClient httpClient) : IBookSource
         CancellationToken cancellationToken
     )
     {
+        // 🐝
         var url =
             $"w/api.php?action=parse&page={Uri.EscapeDataString(pageTitle)}&prop=text&redirects=1&format=json&formatversion=2";
 
-        var response = await _httpClient.GetFromJsonAsync<MediaWikiParseResponse>(
-            url,
-            cancellationToken
-        );
+        MediaWikiParseResponse? response;
 
+        try
+        {
+            response = await _httpClient.GetFromJsonAsync<MediaWikiParseResponse>(
+                url,
+                cancellationToken
+            );
+        }
+        // 🔴📡
+        catch (Exception exception)
+            when (exception is HttpRequestException or ExecutionRejectedException)
+        {
+            throw new SourceUnavailableException(
+                "Wikisource est momentanément indisponible. Réessaie dans quelques instants.",
+                exception
+            );
+        }
+
+        // 🔴
         if (response?.Error?.Code is "missingtitle" or "invalidtitle")
         {
             return null;
         }
 
+        // 🔀
         var parsedResponse = response?.Parse
             ?? throw new InvalidOperationException(
                 $"Réponse inattendue de Wikisource : {response?.Error?.Info}"
