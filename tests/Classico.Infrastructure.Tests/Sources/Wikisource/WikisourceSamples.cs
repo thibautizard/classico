@@ -21,7 +21,7 @@ internal static class WikisourceSamples
         return rawJson;
     }
 
-    public static string PathOf(string fileName)
+    private static string PathOf(string fileName)
     {
         var path = Path.Combine(AppContext.BaseDirectory, "Samples", "Wikisource", fileName);
         return path;
