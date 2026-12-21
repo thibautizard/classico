@@ -27,13 +27,15 @@ builder.Services.AddSingleton<IClock, SystemClock>();
 builder.Services.AddSingleton<IBookRepository, InMemoryBookRepository>();
 
 // ⛲ Sources
-builder.Services.AddHttpClient<IBookSource, WikisourceBookSource>(client =>
-{
-    client.BaseAddress = new Uri("https://fr.wikisource.org/");
-    client.DefaultRequestHeaders.UserAgent.ParseAdd(
-        "Classico/0.1 (https://github.com/thibautizard; thibaut.izard@gmail.com)"
-    );
-});
+builder
+    .Services.AddHttpClient<IBookSource, WikisourceBookSource>(client =>
+    {
+        client.BaseAddress = new Uri("https://fr.wikisource.org/");
+        client.DefaultRequestHeaders.UserAgent.ParseAdd(
+            "Classico/0.1 (https://github.com/thibautizard; thibaut.izard@gmail.com)"
+        );
+    })
+    .AddStandardResilienceHandler();
 
 // ❌ Errors
 builder.Services.AddProblemDetails();
