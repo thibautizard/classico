@@ -4,17 +4,10 @@ namespace Classico.Infrastructure.Tests.Sources.Wikisource;
 
 public class WikisourceBookSourceTests
 {
-    [Fact]
-    public async Task Extracts_all_book_information_and_returns_it()
+    // ⚙️
+    private static (WikisourceBookSource source, FakeWikisourceHandler handler) CreateSut()
     {
-        // ARRANGE
         var handler = new FakeWikisourceHandler();
-        handler.AddPage("Candide, ou l’Optimisme/Garnier 1877", "parse-candide.json");
-        handler.AddPage("Auteur:Voltaire", "parse-voltaire.json");
-        handler.AddPage(
-            "Candide, ou l’Optimisme/Garnier 1877/Chapitre 1",
-            "parse-candide-chapitre-1.json"
-        );
 
         var httpClient = new HttpClient(handler)
         {
@@ -22,6 +15,21 @@ public class WikisourceBookSourceTests
         };
 
         var source = new WikisourceBookSource(httpClient);
+        return (source, handler);
+    }
+
+    [Fact]
+    public async Task Extracts_all_book_information_and_returns_it()
+    {
+        // ARRANGE
+        var (source, handler) = CreateSut();
+
+        handler.AddPage("Candide, ou l’Optimisme/Garnier 1877", "parse-candide.json");
+        handler.AddPage("Auteur:Voltaire", "parse-voltaire.json");
+        handler.AddPage(
+            "Candide, ou l’Optimisme/Garnier 1877/Chapitre 1",
+            "parse-candide-chapitre-1.json"
+        );
 
         // ACT
         var externalBook = await source.FetchAsync("Candide, ou l’Optimisme/Garnier 1877");
@@ -36,5 +44,21 @@ public class WikisourceBookSourceTests
         var chapter = Assert.Single(externalBook.Chapters);
         Assert.Equal("Chapitre 1", chapter.Title);
         Assert.StartsWith("Il y avait en Vestphalie", chapter.Content);
+        Assert.Equal(32, handler.RequestedPages.Count);
+    }
+
+    [Fact]
+    public async Task Non_existing_book_returns_null()
+    {
+        // ARRANGE
+        var (source, handler) = CreateSut();
+
+        // ACT
+        var externalBook = await source.FetchAsync("Livre inconnu");
+
+        // ASSERT
+        Assert.Null(externalBook);
+        var page = Assert.Single(handler.RequestedPages);
+        Assert.Equal("Livre inconnu", page);
     }
 }
