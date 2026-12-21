@@ -9,8 +9,6 @@ public class WikisourceBookPageParserTests
     {
         // ARRANGE
         var (title, html) = WikisourceSamples.ReadParsedPage("parse-candide.json");
-        Assert.NotNull(title);
-        Assert.NotNull(html);
 
         // ACT
         var wikisourceBookPage = WikisourceBookPageParser.Parse(title, html);
