@@ -17,4 +17,18 @@ public class WikisourceAuthorPageParserTests
         Assert.Equal(1694, author.BirthYear);
         Assert.Equal(1778, author.DeathYear);
     }
+
+    [Fact]
+    public void Author_without_dates_returns_null()
+    {
+        // ARRANGE
+        var html = """<div>Raw html</div>""";
+
+        // ACT
+        var author = WikisourceAuthorPageParser.Parse(html);
+
+        // ASSERT
+        Assert.Null(author.BirthYear);
+        Assert.Null(author.DeathYear);
+    }
 }
